@@ -1,0 +1,294 @@
+meta:
+  engine: 4.1.0
+  name: split_nana_clean
+  version: 0.1
+
+units:
+  # Choc spacing. Ergogen's cx/cy are the normal low-profile key pitch.
+  kx: cx
+  ky: cy
+
+  # Drawing sizes.
+  keycap_x: kx - 0.5
+  keycap_y: ky - 0.5
+  switch_cutout: 14
+  px: kx + 4
+  py: ky + 4
+
+points:
+  zones:
+    matrix:
+      anchor:
+        shift: [150, -150]
+
+      key:
+        padding: ky
+        spread: kx
+
+      columns:
+        pinky:
+          key:
+            col_net: P7
+
+        ring:
+          key:
+            stagger: 10
+            col_net: P6
+
+        middle:
+          key:
+            stagger: 10
+            col_net: P5
+
+        index:
+          key:
+            stagger: -10
+            col_net: P4
+
+        far:
+          key:
+            stagger: -5
+            col_net: P3
+
+      rows:
+        bottom:
+          row_net: P2
+        home:
+          row_net: P0
+        top:
+          row_net: P1
+
+    thumb:
+      anchor:
+        ref: matrix_index_bottom
+        shift: [-0.2kx, -1ky + (-4)]
+
+      columns:
+        thmb1:
+          key:
+            shift: [-0.2, -1.2]
+            col_net: P5
+
+        thmb2:
+          key:
+            splay: -15
+            shift: [2, -3.5]
+            col_net: P4
+
+        thmb3:
+          key:
+            splay: -15
+            shift: [4.6, -5.1]
+            col_net: P3
+
+      rows:
+        cluster:
+          row_net: P8
+
+outlines:
+  keycaps:
+    preview:
+      what: rectangle
+      where: true
+      size: [keycap_x, keycap_y]
+
+  switch_cutouts:
+    cutouts:
+      what: rectangle
+      where: true
+      size: [switch_cutout, switch_cutout]
+
+  raw:
+    keys:
+      what: rectangle
+      where: true
+      size: [px, py]
+
+  board_solid:
+    outer:
+      what: polygon
+      operation: stack
+      points:
+        - ref: thumb_thmb3_cluster
+          shift: [0.5px, 0.5py]
+        - ref: thumb_thmb3_cluster
+          shift: [0.5px, -0.5py]
+        - ref: thumb_thmb3_cluster
+          shift: [-0.4px, -0.5py]
+
+        - ref: thumb_thmb2_cluster
+          shift: [0.3px, -0.5py]
+        - ref: thumb_thmb2_cluster
+          shift: [-0.3px, -0.5py]
+
+        - ref: thumb_thmb1_cluster
+          shift: [0.4px, -0.5py]
+        - ref: thumb_thmb1_cluster
+          shift: [-0.5px, -0.5py]
+        - ref: thumb_thmb1_cluster
+          shift: [-0.5px, 0.55py]
+
+        - ref: matrix_pinky_bottom
+          shift: [0.5px, 0.py]
+        - ref: matrix_pinky_bottom
+          shift: [0.5px, -0.5py]
+        - ref: matrix_pinky_bottom
+          shift: [0.5px, -0.5py]
+        - ref: matrix_pinky_bottom
+          shift: [-0.5px, -0.5py]
+
+        - ref: matrix_pinky_top
+          shift: [-0.5px, 0.5py]
+        - ref: matrix_pinky_top
+          shift: [0.3px, 0.5py]
+
+        - ref: matrix_ring_top
+          shift: [-0.5px, 0.5py]
+        - ref: matrix_ring_top
+          shift: [0.33px, 0.5px]
+
+        - ref: matrix_middle_top
+          shift: [-0.49px, 0.5py]
+        - ref: matrix_middle_top
+          shift: [0.5px, 0.5py]
+
+        - ref: matrix_index_top
+          shift: [-0.3px, 0.5py]
+        - ref: matrix_index_top
+          shift: [0.5px, 0.5py]
+
+        - ref: matrix_far_top
+          shift: [-0.3px, 0.5py]
+        - ref: matrix_far_top
+          shift: [0.4px, 0.5py]
+        - ref: matrix_far_top
+          shift: [2px, 0.5py]
+
+        - ref: matrix_far_bottom
+          shift: [2px, -0.5py]
+      fillet: 2
+
+  board:
+    solid:
+      name: board_solid
+
+  plate:
+    board:
+      name: board
+    cutouts:
+      operation: subtract
+      name: switch_cutouts
+
+pcbs:
+  split_nana:
+    template: kicad8
+
+    outlines:
+      main:
+        outline: board
+
+      keycaps:
+        outline: keycaps
+        layer: Eco1.User
+
+      switch_cutouts:
+        outline: switch_cutouts
+        layer: Eco2.User
+
+    footprints:
+      choc_hotswap:
+        what: choc
+        where: true
+        params:
+          hotswap: true
+          reverse: true
+          keycaps: true
+          from: "{{col_net}}"
+          to: "{{name}}"
+
+      diode:
+        what: diode
+        where: true
+        params:
+          from: "{{name}}"
+          to: "{{row_net}}"
+        adjust:
+          shift: [0, -5]
+
+      controller:
+        what: promicro
+        where:
+          ref: matrix_far_home
+          shift: [23, -5]
+          rotate: 90
+        params:
+          orientation: down
+
+          RAW: RAW
+          GND: GND
+          RST: RST
+
+          P0: P0
+          P1: P1
+          P2: P2
+          P3: P3
+          P4: P4
+          P5: P5
+          P6: P6
+          P7: P7
+          P8: P8
+
+      battery:
+        what: jstph
+        where:
+          ref: matrix_far_bottom
+          shift: [24, -16]
+          rotate: 180
+        params:
+          side: F
+          pos: BAT_P
+          neg: GND
+
+      power_front:
+        what: slider
+        where:
+          ref: matrix_far_bottom
+          shift: [42, -9]
+          rotate: 90
+        params:
+          side: F
+          from: BAT_P
+          to: RAW
+
+      power_back:
+        what: slider
+        where:
+          ref: matrix_far_bottom
+          shift: [42, -9]
+          rotate: 90
+        params:
+          side: B
+          from: BAT_P
+          to: RAW
+
+      reset_front:
+        what: button
+        where:
+          ref: matrix_far_top
+          shift: [42, -2]
+          rotate: 90
+        params:
+          side: F
+          from: GND
+          to: RST
+
+      reset_back:
+        what: button
+        where:
+          ref: matrix_far_top
+          shift: [42, -2]
+          rotate: 90
+        params:
+          side: B
+          from: GND
+          to: RST
