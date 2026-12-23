@@ -1,0 +1,284 @@
+# =====================================================================
+#  Banana-split keyboard: one half (the PCB is reversible, so the SAME
+#  board is used for the left and the right half, just flipped over).
+#
+#  An Ergogen file has 3 parts, read top to bottom:
+#    1. points   : WHERE each key sits (your layout).
+#    2. outlines : the SHAPE of the board, drawn around those keys.
+#    3. pcbs     : WHICH PARTS go on the board, and how they are wired.
+#
+#  Paste this whole file into https://ergogen.xyz to see it live.
+#  (That site already includes the "ceoloide/..." parts used below.)
+# =====================================================================
+
+meta:
+  engine: 4.1.0
+  name: banana_split
+  version: 0.1
+
+# ---------------------------------------------------------------------
+# Units: names for numbers we use a lot, so we can type "kx" instead of 18.
+# cx / cy are Ergogen's built-in Choc key spacing (18 mm x 17 mm).
+# ---------------------------------------------------------------------
+units:
+  kx: cx              # distance between key centres, left-right
+  ky: cy              # distance between key centres, up-down
+  px: kx + 4          # a key's footprint plus 2 mm padding on each side
+  py: ky + 4
+
+# =====================================================================
+# 1. POINTS: where every key goes (this is your layout, unchanged)
+# =====================================================================
+points:
+  zones:
+    matrix:
+      anchor:
+        shift: [150, -150]   # just moves the whole thing into KiCad's page
+      key:
+        padding: ky
+        spread: kx
+
+      # WIRING, part 1: every key in a column shares one "column wire".
+      # col_net gives that wire a name: C0 (pinky) ... C4 (far index).
+      columns:
+        pinky:
+          key.col_net: C0
+        ring:
+          key.stagger: 10
+          key.col_net: C1
+        middle:
+          key.stagger: 10
+          key.col_net: C2
+        index:
+          key.stagger: -10
+          key.col_net: C3
+        far:
+          key.stagger: -5
+          key.col_net: C4
+
+      # WIRING, part 2: every key in a row shares one "row wire".
+      rows:
+        bottom:
+          row_net: R0
+        home:
+          row_net: R1
+        top:
+          row_net: R2
+
+    thumb:
+      anchor:
+        ref: matrix_index_bottom
+        shift: [-0.2kx, -1ky + (-4)]
+      columns:
+        # The 3 thumb keys borrow the middle/index/far column wires,
+        # and get their own row wire (R3). That is the "4th row".
+        thmb1:
+          key:
+            shift: [-0.2, -1.2]
+            col_net: C2
+        thmb2:
+          key:
+            splay: -15
+            shift: [2, -3.5]
+            col_net: C3
+        thmb3:
+          key:
+            splay: -15
+            shift: [4.6, -5.1]
+            col_net: C4
+      rows:
+        cluster:
+          row_net: R3
+
+# =====================================================================
+# 2. OUTLINES: the board shape (your polygon, unchanged)
+# =====================================================================
+outlines:
+  # A small square per key, only used to preview keycaps.
+  keys:
+    - what: rectangle
+      where: true
+      size: [kx - 0.5, ky - 0.5]
+
+  # The board edge. Each point is "start at this key, then move by shift".
+  board:
+    - what: polygon
+      operation: stack
+      points:
+        - ref: thumb_thmb3_cluster
+          shift: [0.5px, 0.5py]
+        - ref: thumb_thmb3_cluster
+          shift: [0.5px, -0.5py]
+        - ref: thumb_thmb3_cluster
+          shift: [-0.4px, -0.5py]
+        - ref: thumb_thmb2_cluster
+          shift: [0.3px, -0.5py]
+        - ref: thumb_thmb2_cluster
+          shift: [-0.3px, -0.5py]
+        - ref: thumb_thmb1_cluster
+          shift: [0.4px, -0.5py]
+        - ref: thumb_thmb1_cluster
+          shift: [-0.5px, -0.5py]
+        - ref: thumb_thmb1_cluster
+          shift: [-0.5px, 0.55py]
+        - ref: matrix_pinky_bottom
+          shift: [0.5px, 0]
+        - ref: matrix_pinky_bottom
+          shift: [0.5px, -0.5py]
+        - ref: matrix_pinky_bottom
+          shift: [-0.5px, -0.5py]
+        - ref: matrix_pinky_top
+          shift: [-0.5px, 0.5py]
+        - ref: matrix_pinky_top
+          shift: [0.3px, 0.5py]
+        - ref: matrix_ring_top
+          shift: [-0.5px, 0.5py]
+        - ref: matrix_ring_top
+          shift: [0.33px, 0.5py]
+        - ref: matrix_middle_top
+          shift: [-0.49px, 0.5py]
+        - ref: matrix_middle_top
+          shift: [0.5px, 0.5py]
+        - ref: matrix_index_top
+          shift: [-0.3px, 0.5py]
+        - ref: matrix_index_top
+          shift: [0.5px, 0.5py]
+        - ref: matrix_far_top
+          shift: [-0.3px, 0.5py]
+        - ref: matrix_far_top
+          shift: [0.4px, 0.5py]
+        - ref: matrix_far_top
+          shift: [2px, 0.5py]
+        - ref: matrix_far_bottom
+          shift: [2px, -0.5py]
+      fillet: 2
+
+# =====================================================================
+# 3. PCBS: the parts, and which wire each of their pins connects to.
+#
+#  How a key is wired (this is the whole "matrix" idea):
+#
+#     column wire (C0..C4) ---[ switch ]---( diode >|)--- row wire (R0..R3)
+#
+#  5 columns + 4 rows = only 9 pins on the nice!nano for 18 keys.
+#  The diode stops "ghost" key presses when you hold several keys.
+# =====================================================================
+pcbs:
+  banana_split:
+    template: kicad8
+    outlines:
+      main:
+        outline: board          # this becomes the cut line of the PCB
+
+    footprints:
+      # ---- One hotswap socket on every key (where: true = every point) ----
+      # Kailh Choc hotswap socket. Pin 1 -> the column wire,
+      # pin 2 -> a small wire to that key's own diode ({{colrow}} is a
+      # unique name per key, like "pinky_bottom").
+      choc_hotswap:
+        what: ceoloide/switch_choc_v1_v2
+        where: true
+        params:
+          from: "{{col_net}}"
+          to: "{{colrow}}"
+          reversible: true       # sockets can go on either side
+          hotswap: true
+          include_keycap: true   # draws the keycap size, for checking gaps
+          keycap_width: 17.5     # real Choc keycap size
+          keycap_height: 16.5
+          choc_v1_support: true
+          choc_v2_support: false
+
+      # ---- One 1N4148 diode next to every key ----
+      # include_tht: true adds through-hole pads, which fit the leaded
+      # 1N4148 diodes you bought (easier to hand-solder than tiny SMD ones).
+      diode:
+        what: ceoloide/diode_tht_sod123
+        where: true
+        params:
+          from: "{{colrow}}"
+          to: "{{row_net}}"
+          reversible: true
+          include_tht: true
+        adjust:
+          shift: [0, -4.75]     # sits just above the socket
+
+      # ---- The nice!nano ----
+      # Which nice!nano pin each wire goes to. The names are the
+      # standard "Pro Micro" pin names, which ZMK also uses.
+      #   columns C0..C4 -> P21, P20, P19, P18, P15  (one edge of the nano)
+      #   rows    R0..R3 -> P2,  P3,  P4,  P5        (the other edge)
+      mcu:
+        what: ceoloide/mcu_nice_nano
+        where:
+          ref: matrix_far_top
+          shift: [22, -10]
+        params:
+          reversible: true
+          reverse_mount: true    # chip side faces the PCB (the usual way)
+          only_required_jumpers: true
+          P21: C0
+          P20: C1
+          P19: C2
+          P18: C3
+          P15: C4
+          P2: R0
+          P3: R1
+          P4: R2
+          P5: R3
+
+      # ---- Battery: JST-PH connector -> power switch -> nice!nano RAW ----
+      battery:
+        what: ceoloide/battery_connector_jst_ph_2
+        where:
+          ref: matrix_far_bottom
+          shift: [22, -12]
+          rotate: 180
+        params:
+          reversible: true
+          BAT_P: BAT_P
+          BAT_N: GND
+
+      # NOTE: this footprint is for the Alps SSSS811101 / MK-12C02 switch.
+      # It may not match the Yushakobo MSK-12D19 you picked: check before
+      # ordering the PCB (see the README).
+      power_switch:
+        what: ceoloide/power_switch_smd_side
+        where:
+          ref: matrix_far_top
+          shift: [42, -1]
+          rotate: 0              # lever sticks out of the right-hand edge
+        params:
+          reversible: true
+          from: BAT_P
+          to: RAW
+
+      # ---- Reset button: shorts RST to GND (double-press = flash mode) ----
+      reset:
+        what: ceoloide/reset_switch_tht_top
+        where:
+          ref: matrix_far_bottom
+          shift: [36, -5]
+          rotate: 90
+        params:
+          reversible: true
+          from: GND
+          to: RST
+
+      # ---- Holes for the M2 brass spacers (bottom plate screws on here) ----
+      # The left side has no free room between keys, so there are 3 for now.
+      hole_middle:
+        what: ceoloide/mounting_hole_npth
+        where:
+          ref: matrix_middle_bottom
+          shift: [0, -0.5ky - 5]
+      hole_mcu:
+        what: ceoloide/mounting_hole_npth
+        where:
+          ref: matrix_far_bottom
+          shift: [17, 0]
+      hole_thumb:
+        what: ceoloide/mounting_hole_npth
+        where:
+          ref: matrix_far_bottom
+          shift: [30, -16]
