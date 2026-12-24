@@ -7,8 +7,8 @@
 #    2. outlines : the SHAPE of the board, drawn around those keys.
 #    3. pcbs     : WHICH PARTS go on the board, and how they are wired.
 #
-#  Paste this whole file into https://ergogen.xyz to see it live.
-#  (That site already includes the "ceoloide/..." parts used below.)
+#  GitHub builds this automatically on every push (see README.md).
+#  Build it yourself with:  npx ergogen ergogen -o output
 # =====================================================================
 
 meta:
@@ -254,14 +254,17 @@ pcbs:
           to: RAW
 
       # ---- Reset button: shorts RST to GND (double-press = flash mode) ----
+      # Your side-pushed 3x6x4.3 mm button with a bracket. It sits on the
+      # right-hand edge so you can press it from the side.
+      # This is our own footprint (footprints/banana/). Its hole spacing is a
+      # guess: measure your button and fix the numbers in that file.
       reset:
-        what: ceoloide/reset_switch_tht_top
+        what: banana/reset_switch_tht_side
         where:
           ref: matrix_far_bottom
-          shift: [36, -5]
-          rotate: 90
+          shift: [43.8, 2]
+          rotate: -90
         params:
-          reversible: true
           from: GND
           to: RST
 

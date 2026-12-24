@@ -1,0 +1,37 @@
+# Builds the keyboard from ergogen/config.yaml every time you push.
+# Download the result from the "Actions" tab -> latest run -> "banana-split-build".
+name: Build keyboard
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ergogen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true   # pulls in the ceoloide footprint library
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run Ergogen
+        run: npx --yes ergogen@4.2.1 ergogen -o output
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Draw preview picture
+        run: |
+          pip install sexpdata matplotlib
+          python tools/render_preview.py output/pcbs/banana_split.kicad_pcb output/preview.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: banana-split-build
+          path: output/

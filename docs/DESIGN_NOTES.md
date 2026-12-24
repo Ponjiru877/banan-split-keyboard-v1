@@ -3,9 +3,8 @@
 ![preview](preview.png)
 
 ## How to see it
-Copy all of `banana_split.yaml` into <https://ergogen.xyz>, then click **Generate**.
-The site already includes the `ceoloide/...` parts this file uses. Download
-`pcbs/banana_split.kicad_pcb` from there and open it in KiCad 8 for wiring (routing).
+GitHub builds it for you: see "Getting the PCB file" in the main README.
+(ergogen.xyz won't work any more, because it doesn't know our own reset button footprint.)
 
 ## Wiring (the "matrix")
 Each half has 5 column wires and 4 row wires, so it needs 9 nice!nano pins.
@@ -30,7 +29,10 @@ On the flipped half the same holes read as the mirror pins
 - **Power switch:** the footprint is for the Alps SSSS811101 / MK-12C02 type. The
   Yushakobo MSK-12D19 you picked may have different pads. Either match its footprint
   or buy the SSSS811101 type.
-- **Reset button:** the footprint is for a PTS636-style 2-pin through-hole button.
-  Check that the Yushakobo 3x6x4.3 button's pins fit.
+- **Reset button:** now uses our own footprint for your side-pushed 3x6x4.3 button
+  with a bracket (`ergogen/footprints/banana/reset_switch_tht_side.js`). The hole
+  spacing is a **guess**. Measure your button and put the real numbers in that file:
+  `pin_pitch` (between the 2 thin pins), `bracket_pitch` (between the 2 bracket legs),
+  and how far behind the front face each pair is (`pin_y`, `bracket_y`).
 - **Spacer holes:** there are 3 M2 holes. The pinky side has no free room, so ask
   if you want the outline widened a few mm for a 4th.
