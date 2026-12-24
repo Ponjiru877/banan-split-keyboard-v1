@@ -14,6 +14,7 @@ My first split keyboard: 18 Choc keys per half (5×3 + 3 thumbs), wireless with 
 | `.github/workflows/build.yml` | Makes GitHub build the PCB file for you on every push. |
 | `tools/render_preview.py` | Draws the preview picture from the PCB file. |
 | `docs/DESIGN_NOTES.md` | Wiring table and things to check before ordering. |
+| `docs/PARTS.md` | **Parts list** for both halves: what you have picked and what is still missing. |
 | `yaml.file`, `school-written-yaml`, `codex_made_use_for_INSPIRATION` | Earlier drafts, kept for reference. |
 
 ## Getting the PCB file (no install needed)
